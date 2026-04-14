@@ -2,77 +2,210 @@
 <html lang="pt-br">
 <head>
     <meta charset="UTF-8">
-    <title>Gerador de Memorandos - SEMUSA</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Memorandos - SEMUSA Rio das Ostras</title>
     <style>
-        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; padding: 40px; }
-        .container { max-width: 600px; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin: auto; }
-        h2 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
-        label { display: block; margin: 15px 0 5px; font-weight: bold; }
-        input, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
-        button { background: #3498db; color: white; border: none; padding: 15px 20px; width: 100%; border-radius: 4px; cursor: pointer; margin-top: 20px; font-size: 16px; }
-        button:hover { background: #2980b9; }
-        #linkResponse { margin-top: 20px; display: none; padding: 15px; background: #e8f5e9; border: 1px solid #c8e6c9; }
+        :root {
+            --primary-color: #333;
+            --bg-interface: #f4f7f6;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background-color: var(--bg-interface);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        /* Painel de Controle (Oculto na Impressão) */
+        #ui-panel {
+            width: 90%;
+            max-width: 800px;
+            background: white;
+            padding: 20px;
+            margin-top: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .input-group { margin-bottom: 15px; }
+        label { display: block; font-weight: bold; margin-bottom: 5px; color: #555; }
+        input, textarea, select {
+            width: 100%; padding: 10px; border: 1px solid #ccc; border-radius: 4px; box-sizing: border-box;
+        }
+
+        button {
+            background-color: #0056b3; color: white; border: none; padding: 12px 20px;
+            border-radius: 4px; cursor: pointer; font-weight: bold; width: 100%;
+        }
+
+        /* Estilização da Folha A4 */
+        #document-preview {
+            background: white;
+            width: 210mm;
+            min-height: 297mm;
+            padding: 30mm 20mm 20mm 25mm; /* Margens Oficiais */
+            margin: 20px 0;
+            box-shadow: 0 0 10px rgba(0,0,0,0.2);
+            position: relative;
+            box-sizing: border-box;
+        }
+
+        /* Cabeçalho */
+        .header {
+            display: flex;
+            align-items: center;
+            border-bottom: 2px solid #000;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .logo-box { width: 150px; }
+        .logo-box img { width: 100%; }
+
+        .header-text {
+            flex-grow: 1;
+            text-align: left;
+            padding-left: 20px;
+            text-transform: uppercase;
+            font-weight: bold;
+            font-size: 14pt;
+        }
+
+        /* Conteúdo do Memorando */
+        .doc-title { text-align: right; font-weight: bold; margin-bottom: 5px; }
+        .doc-date { text-align: right; margin-bottom: 30px; }
+        .info-section { margin-bottom: 20px; }
+        .subject { font-weight: bold; margin-bottom: 20px; }
+        .salutation { margin-bottom: 20px; }
+        .content-body { line-height: 1.6; text-align: justify; min-height: 200px; }
+        
+        .signature-block {
+            margin-top: 50px;
+            text-align: center;
+            width: 100%;
+        }
+
+        /* Rodapé */
+        .footer {
+            position: absolute;
+            bottom: 20mm;
+            left: 0;
+            right: 0;
+            text-align: center;
+            font-size: 10pt;
+            border-top: 1px solid #ccc;
+            padding-top: 10px;
+        }
+
+        /* Regras de Impressão */
+        @media print {
+            body { background: none; }
+            #ui-panel { display: none; }
+            #document-preview {
+                margin: 0;
+                box-shadow: none;
+                width: 100%;
+            }
+            @page { size: A4; margin: 0; }
+        }
     </style>
 </head>
 <body>
-    <div class="container">
-        <h2>📝 Novo Memorando - Rio das Ostras</h2>
-        <form id="memoForm">
-            <label>Número do Memorando</label>
-            <input type="text" id="numero_memo" placeholder="Ex: 0407/2026" required>
-            
-            <label>Destinatário</label>
-            <input type="text" id="destinatario" value="Ao Gabinete/SEMUSA" required>
-            
-            <label>Assunto</label>
-            <input type="text" id="assunto" placeholder="Ex: Ação Civil Pública" required>
-            
-            <label>Corpo do Texto</label>
-            <textarea id="corpo" rows="6" placeholder="Digite o conteúdo oficial..." required></textarea>
 
-            <button type="submit" id="btnGerar">Gerar Memorando Oficial</button>
-        </form>
-        <div id="linkResponse">
-            ✅ <strong>Documento criado!</strong><br>
-            <a id="docUrl" href="#" target="_blank">Clique aqui para abrir no Google Docs</a>
+<div id="ui-panel">
+    <h3>Preencha os dados do Memorando</h3>
+    <div class="input-group">
+        <label>Número do Memorando (ex: 0405/2026):</label>
+        <input type="text" id="in-num" value="0405/2026" oninput="updateDoc()">
+    </div>
+    <div class="input-group">
+        <label>Setor de Origem (ex: SEMUSA/SUBAE):</label>
+        <input type="text" id="in-origin" value="SEMUSA/SUBAE" oninput="updateDoc()">
+    </div>
+    <div class="input-group">
+        <label>Destinatário:</label>
+        <input type="text" id="in-target" value="Ao Gabinete/SEMUSA" oninput="updateDoc()">
+    </div>
+    <div class="input-group">
+        <label>Assunto (PA):</label>
+        <input type="text" id="in-subject" value="PA 02.22.0014.0001715-2025-85" oninput="updateDoc()">
+    </div>
+    <div class="input-group">
+        <label>Corpo do Texto:</label>
+        <textarea id="in-content" rows="6" oninput="updateDoc()">Em atenção ao Memorando nº 1075/2026-GAB/SEMUSA, encaminho Plano de Ação Regional da Rede de Cuidados à Pessoa com Deficiência da Baixada Litorânea, em resposta aos questionamentos apresentados através do Ofício nº 277/2026-1PJTCOMAC.</textarea>
+    </div>
+    <div class="input-group">
+        <label>Assinatura (Nome e Cargo):</label>
+        <input type="text" id="in-sign" value="Deiva Motta da Costa" oninput="updateDoc()">
+        <input type="text" id="in-role" value="Subsecretária Municipal de Atenção Especializada" oninput="updateDoc()" style="margin-top:5px">
+    </div>
+    <button onclick="window.print()">Imprimir Memorando (PDF)</button>
+</div>
+
+<div id="document-preview">
+    <div class="header">
+        <div class="logo-box">
+            <img src="https://i.imgur.com/vHqQG2V.png" alt="Brasão Rio das Ostras">
+        </div>
+        <div class="header-text">
+            Estado do Rio de Janeiro<br>
+            Município de Rio das Ostras<br>
+            Secretaria de Saúde
         </div>
     </div>
 
-    <script>
-        const WEB_APP_URL = 'SUA_URL_DA_IMPLANTACAO_AQUI';
+    <div class="doc-title">
+        Memorando <span id="out-origin">SEMUSA/SUBAE</span> nº <span id="out-num">0405/2026</span>
+    </div>
+    <div class="doc-date">
+        Rio das Ostras, <span id="current-date"></span>
+    </div>
 
-        document.getElementById('memoForm').addEventListener('submit', async (e) => {
-            e.preventDefault();
-            const btn = document.getElementById('btnGerar');
-            btn.innerText = 'Processando...';
-            btn.disabled = true;
+    <div class="info-section">
+        <span id="out-target">Ao Gabinete/SEMUSA</span>
+    </div>
 
-            const payload = {
-                numero_memo: document.getElementById('numero_memo').value,
-                data: new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()),
-                destinatario: document.getElementById('destinatario').value,
-                assunto: document.getElementById('assunto').value,
-                corpo: document.getElementById('corpo').value,
-                assinatura: "Deiva Motta da Costa", // Você pode tornar dinâmico
-                cargo: "Subsecretária Municipal de Atenção Especializada"
-            };
+    <div class="subject">
+        Assunto: <span id="out-subject">PA 02.22.0014.0001715-2025-85</span>
+    </div>
 
-            try {
-                const response = await fetch(WEB_APP_URL, {
-                    method: 'POST',
-                    body: JSON.stringify(payload)
-                });
-                const result = await response.json();
-                
-                document.getElementById('docUrl').href = result.url;
-                document.getElementById('linkResponse').style.display = 'block';
-            } catch (err) {
-                alert('Erro ao gerar documento. Verifique as permissões do script.');
-            } finally {
-                btn.innerText = 'Gerar Memorando Oficial';
-                btn.disabled = false;
-            }
-        });
-    </script>
+    <div class="salutation">Prezado Senhor,</div>
+
+    <div class="content-body" id="out-content">
+        Em atenção ao Memorando nº 1075/2026-GAB/SEMUSA, encaminho Plano de Ação Regional da Rede de Cuidados à Pessoa com Deficiência da Baixada Litorânea, em resposta aos questionamentos apresentados através do Ofício nº 277/2026-1PJTCOMAC.
+    </div>
+
+    <div class="salutation">Atenciosamente,</div>
+
+    <div class="signature-block">
+        <strong id="out-sign">Deiva Motta da Costa</strong><br>
+        <span id="out-role">Subsecretária Municipal de Atenção Especializada</span>
+    </div>
+
+    <div class="footer">
+        Rua Ethelberto Fontes, 290 - Jardim Campomar<br>
+        Rio das Ostras - RJ - Brasil - CEP: 28893-046 - www.riodasostras.rj.gov.br
+    </div>
+</div>
+
+<script>
+    function updateDoc() {
+        document.getElementById('out-num').innerText = document.getElementById('in-num').value;
+        document.getElementById('out-origin').innerText = document.getElementById('in-origin').value;
+        document.getElementById('out-target').innerText = document.getElementById('in-target').value;
+        document.getElementById('out-subject').innerText = document.getElementById('in-subject').value;
+        document.getElementById('out-content').innerText = document.getElementById('in-content').value;
+        document.getElementById('out-sign').innerText = document.getElementById('in-sign').value;
+        document.getElementById('out-role').innerText = document.getElementById('in-role').value;
+    }
+
+    // Configura a data atual automaticamente
+    const options = { day: 'numeric', month: 'long', year: 'numeric' };
+    document.getElementById('current-date').innerText = new Date().toLocaleDateString('pt-BR', options);
+</script>
+
 </body>
 </html>
