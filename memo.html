@@ -1,0 +1,78 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+    <meta charset="UTF-8">
+    <title>Gerador de Memorandos - SEMUSA</title>
+    <style>
+        body { font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; background: #f4f7f6; padding: 40px; }
+        .container { max-width: 600px; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); margin: auto; }
+        h2 { color: #2c3e50; border-bottom: 2px solid #3498db; padding-bottom: 10px; }
+        label { display: block; margin: 15px 0 5px; font-weight: bold; }
+        input, textarea { width: 100%; padding: 10px; border: 1px solid #ddd; border-radius: 4px; box-sizing: border-box; }
+        button { background: #3498db; color: white; border: none; padding: 15px 20px; width: 100%; border-radius: 4px; cursor: pointer; margin-top: 20px; font-size: 16px; }
+        button:hover { background: #2980b9; }
+        #linkResponse { margin-top: 20px; display: none; padding: 15px; background: #e8f5e9; border: 1px solid #c8e6c9; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h2>📝 Novo Memorando - Rio das Ostras</h2>
+        <form id="memoForm">
+            <label>Número do Memorando</label>
+            <input type="text" id="numero_memo" placeholder="Ex: 0407/2026" required>
+            
+            <label>Destinatário</label>
+            <input type="text" id="destinatario" value="Ao Gabinete/SEMUSA" required>
+            
+            <label>Assunto</label>
+            <input type="text" id="assunto" placeholder="Ex: Ação Civil Pública" required>
+            
+            <label>Corpo do Texto</label>
+            <textarea id="corpo" rows="6" placeholder="Digite o conteúdo oficial..." required></textarea>
+
+            <button type="submit" id="btnGerar">Gerar Memorando Oficial</button>
+        </form>
+        <div id="linkResponse">
+            ✅ <strong>Documento criado!</strong><br>
+            <a id="docUrl" href="#" target="_blank">Clique aqui para abrir no Google Docs</a>
+        </div>
+    </div>
+
+    <script>
+        const WEB_APP_URL = 'SUA_URL_DA_IMPLANTACAO_AQUI';
+
+        document.getElementById('memoForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const btn = document.getElementById('btnGerar');
+            btn.innerText = 'Processando...';
+            btn.disabled = true;
+
+            const payload = {
+                numero_memo: document.getElementById('numero_memo').value,
+                data: new Intl.DateTimeFormat('pt-BR', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date()),
+                destinatario: document.getElementById('destinatario').value,
+                assunto: document.getElementById('assunto').value,
+                corpo: document.getElementById('corpo').value,
+                assinatura: "Deiva Motta da Costa", // Você pode tornar dinâmico
+                cargo: "Subsecretária Municipal de Atenção Especializada"
+            };
+
+            try {
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(payload)
+                });
+                const result = await response.json();
+                
+                document.getElementById('docUrl').href = result.url;
+                document.getElementById('linkResponse').style.display = 'block';
+            } catch (err) {
+                alert('Erro ao gerar documento. Verifique as permissões do script.');
+            } finally {
+                btn.innerText = 'Gerar Memorando Oficial';
+                btn.disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
